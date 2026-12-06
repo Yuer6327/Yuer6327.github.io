@@ -41,7 +41,9 @@ One self-contained HTML file:
 1. **Head** — meta (zh-CN), canonical `https://yuer6327.top`, favicon inlined as data URIs. **No `<script>` in head** — zero executable code and zero render-blocking requests; analytics are lazy-loaded at end of body.
 2. **CSS in `<style>`** — design tokens on `:root` (overwritten at runtime by the seed/mood engine), section layout, GSAP-driven reveal + micro-interactions, responsive breakpoints, `prefers-reduced-motion`.
 3. **Body** — narrow shell: Hero → Projects → Links → Latest Posts → Footer.
-4. **End-of-body scripts, strict order** — ① liquidGL v3.0.0 (vendored WebGPU/WebGL liquid-glass, defines `window.liquidGL`; four local patches, GLSL+WGSL twins: fixed golden-angle Vogel-disc frost sampling (56 taps — per-pixel jitter decorrelates neighbouring pixels and reads as speckle over thin text), a **separable pre-blur pass** (half-resolution two-pass gaussian of the snapshot into a dedicated blur texture, refreshed on every snapshot upload; the frost branch samples it so thin text melts as a true gaussian instead of aliasing through the taps), a vibrancy saturation lift on the frosted sample per Apple's Regular-glass tinting model, and `startLoop/stopLoop/loopRunning` hooks so the app can cancel the render loop while the page is idle); ② GSAP 3.15.1 inlined verbatim (kept out of `<head>` so the boot veil paints before ~73 KB of JS is parsed); ③ app IIFE — seed-driven generative engine (mood → layout/palette/chrome), Shanghai clock, GSAP entrance + micro-interactions, liquidGL init (`initLiquidGlass`: Apple "Regular glass" recipe — `frost 6` ≈12px lensing blur, `refraction 0.007` with `bevelDepth 0` (the rim comes from the `::before` CSS layer; a shader bevel ring aliases thin backdrop text into sharp ghosts that collide with the pill UI), shader `specular` off, `interaction: "fluid"` gel response, `prefers-reduced-transparency` falls back to the solid CSS seedbar; **no scroll-edge blur band above the bar** — Apple's scroll edge effect belongs to edge-docked bars, floating pills keep every effect inside their silhouette) + idle gate (`initGlassIdleGate`); ④ Umami loader — injects the analytics `<script async>` on `load` + `requestIdleCallback` (tracking never competes with the document download or delays the seedbar).
+4. **End-of-body scripts, strict order** — ① Glasswork `lens.js` inlined without ES-module exports (MIT, Kubai087; source https://github.com/kubai087/glasswork): Chromium-only SVG `feDisplacementMap` rim refraction and light dispersion, attached to the seedbar during idle time. Other browsers keep the same CSS glass; there is no WebGL/WebGPU engine, page snapshot or continuous render loop. ② GSAP 3.15.1 inlined verbatim (kept out of `<head>` so the boot veil paints before ~73 KB of JS is parsed); ③ app IIFE — seed-driven generative engine (mood → layout/palette/chrome), Shanghai clock, GSAP entrance + micro-interactions, and the Glasswork seedbar init/reveal; ④ Umami loader — injects the analytics `<script async>` on `load` + `requestIdleCallback` (tracking never competes with the document download or delays the seedbar).
+
+The seedbar's Glasswork-derived CSS includes both the recipe and its full MIT notice inline. `.seedbar.glass` matches the dark-material selector's specificity: readability overrides are `blur(12px)`, tint floor 38% dark / 42% light, restrained rim `edge: 0.35`, `dispersion: 0.08`. The seed chooses the `data-kind` material; text retains the site's high-contrast foreground colors instead of the reference's optional ink blending. `prefers-reduced-transparency` removes the backdrop filters and uses a solid tint.
 
 There is no shared CSS/JS module system. Copy patterns deliberately between variants; do not assume a shared asset pipeline.
 
@@ -55,7 +57,7 @@ There is no shared CSS/JS module system. Copy patterns deliberately between vari
 
 - **Time**: `Asia/Shanghai` via `toLocaleTimeString` / `toLocaleString` with `zh-CN`; footer shows `UTC+8`.
 - **Posts**: **static markup**, not fetched at runtime. The 8 rows in `#posts-list` are written into `index.html` by `scripts/sync-posts.mjs`, which pulls the live RSS and mirrors the exact escape/parse/date formatting a client-side renderer would use. A scheduled workflow keeps them current (≤1 day stale), so a visitor's browser makes no cross-origin RSS request and the section paints with the first frame instead of after a fetch. Removing the runtime fetch also removed the `preconnect`, the `posts-notice` offline banner, and the localStorage cache that existed to paper over the fetch failing.
-- **Projects / social links**: hard-coded in markup (Blog, Mathle, English, RIES; X, GitHub, bilibili, Outlook).
+- **Projects / social links**: hard-coded in markup (Blog, 小C, Mathle, Graphwar; GitHub, Outlook, X, bilibili).
 
 ### Caching (Vercel)
 
@@ -68,7 +70,9 @@ Cache strategy follows https://upxuu.com/posts/vercel-youxuan-cache (「缓存�
 ## External surfaces (do not invent URLs)
 
 - Blog / RSS / favicon: `https://blog.yuer6327.top`
+- 小C: `https://writing.yuer6327.top/`
 - Mathle: `https://wordle.yuer6327.top/`
+- Graphwar: `https://graphwar.yuer6327.top/`
 - English: `https://english.yuer6327.top/`
 - RIES: `https://ries.yuer6327.top/`
 - GitHub user: `https://github.com/Yuer6327`
